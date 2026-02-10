@@ -1,67 +1,69 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "Global posts feed toggle and reliable search-to-profile navigation",
+  "title": "Private direct messaging UI (inbox + conversation) with React Query hooks",
   "requirements": [
     {
-      "id": "REQ-18",
-      "summary": "Add a global/public feed mode alongside the existing followed-only feed with pagination, mode switching, and cache invalidation on post creation.",
+      "id": "REQ-22",
+      "summary": "Add authenticated Inbox and Conversation routes/pages for direct messages, including history view and send form with standard loading/error/empty states.",
       "acceptanceCriteria": [
-        "Backend exposes a new query method that returns all posts (from any author) ordered reverse-chronologically and supports offset/limit pagination.",
-        "Existing followed-only home feed behavior remains available (do not remove or repurpose the current getHomeFeed behavior).",
-        "Frontend Feed screen provides an obvious way to switch between the existing followed-only feed and the new global feed (e.g., tabs/segmented control).",
-        "Switching between feed modes resets pagination offset appropriately to avoid mixing results.",
-        "Global feed supports \"Load More\" pagination consistent with the current feed UX.",
-        "Creating a post invalidates/refetches both the followed-only feed and the global feed so the new post appears where applicable."
+        "A new authenticated route exists for an inbox screen (e.g. /messages) that lists the current user’s conversations.",
+        "A new authenticated route exists for a conversation screen (e.g. /messages/$userId) that shows the DM history between the current user and the target user and includes a text input + send button.",
+        "Both pages use the existing LoadingState/ErrorState/EmptyState patterns for loading, error, and empty scenarios.",
+        "User-facing text is in English."
       ],
       "file_operations": [
         {
-          "path": "frontend/src/hooks/useQueries.ts",
-          "operation": "modify",
-          "description": "Add a globalFeed query key and a useGetGlobalFeed hook wired to the backend's global feed capability; update the create-post mutation to also invalidate the global feed cache (in addition to the existing home feed invalidation) so new posts appear in both feeds where applicable."
+          "path": "frontend/src/pages/messages/InboxPage.tsx",
+          "operation": "create",
+          "description": "Create an Inbox page that uses the DM conversation-list React Query hook to render conversations (participant + last message preview/timestamp), and uses existing LoadingState/ErrorState/EmptyState components. Use the authorization component's authenticated-app expectations (app should only show data when logged in); verify the component's usage instructions before implementing."
         },
         {
-          "path": "frontend/src/pages/feed/FeedPage.tsx",
+          "path": "frontend/src/pages/messages/ConversationPage.tsx",
+          "operation": "create",
+          "description": "Create a Conversation page for /messages/$userId that loads message history via the DM messages React Query hook (paginated), renders messages in a simple chat-style list, and includes a controlled text input + send button wired to the send-message mutation. Use existing LoadingState/ErrorState/EmptyState components and keep user-facing text in English. Use the authorization component's authenticated-app expectations and handle authorization failures gracefully; verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
           "operation": "modify",
-          "description": "Update the Feed screen UI to include an obvious feed-mode switch between Followed and Global (use the shadcn-ui Tabs/segmented-control style already used elsewhere; verify the component's usage instructions before implementing), and ensure switching modes resets pagination offset/state before fetching. Maintain existing Load More behavior for both modes and keep the followed-only feed semantics intact."
+          "description": "Register new authenticated TanStack Router routes for Inbox (/messages) and Conversation (/messages/$userId) under the existing authenticated route tree, wiring the new pages into navigation. This relies on the existing Internet Identity-based authentication/authorization flow; verify the authorization component's usage instructions before implementing."
         }
       ]
     },
     {
-      "id": "REQ-19",
-      "summary": "Fix Search user click-through so it navigates to a principal-based profile route that ProfilePage can load, and improve missing-profile handling.",
+      "id": "REQ-23",
+      "summary": "Extend React Query data layer with hooks for listing conversations, fetching messages for a conversation, and sending messages with proper caching and invalidation.",
       "acceptanceCriteria": [
-        "Clicking a user row in Search navigates to a valid profile route parameter that the Profile page can load successfully.",
-        "Backend search results for users include the user identifier needed to load profiles (Principal text), not only the handle/display fields.",
-        "Frontend updates SearchPage/UserResultRow to link to `/profile/$userId` using the correct Principal text value returned by the backend search method.",
-        "The existing backend searchUsers method is not broken for any existing callers (either keep it intact or add a new method and update frontend to use the new one).",
-        "If a user profile truly does not exist, the UI continues to show an appropriate error/empty state; the fix specifically resolves the erroneous failures caused by incorrect routing/identifiers."
+        "New React Query hooks are added in frontend/src/hooks/useQueries.ts (or an adjacent new hooks file) to: list conversations, fetch messages for a conversation, and send a message.",
+        "After sending a message, the conversation messages query and the inbox conversations query are invalidated/refetched so the UI updates immediately.",
+        "Hooks do not attempt to call the backend until the actor is available (consistent with existing hooks)."
       ],
       "file_operations": [
         {
-          "path": "frontend/src/backend.d.ts",
-          "operation": "modify",
-          "description": "Update the frontend backend type definitions to reflect the enhanced user-search return shape that includes the user identifier required for profile navigation (Principal text), while preserving the existing searchUsers typing for compatibility."
-        },
-        {
           "path": "frontend/src/hooks/useQueries.ts",
           "operation": "modify",
-          "description": "Update the user-search query hook to consume the backend capability that returns user search results including the Principal text identifier (keeping existing callers working), and expose that identifier to the UI so Search can navigate to `/profile/$userId` with a loadable route param."
+          "description": "Add DM query keys and React Query hooks that call backend actor capabilities: getConversations(), getMessages(participant, offset, limit), and sendMessage(recipient, content). Ensure hooks are disabled until actor is available (and actor is not fetching), and ensure sendMessage invalidates both the inbox conversations query and the relevant messages query so the UI updates immediately. Align auth-dependent behavior with the authorization component guidance (no data calls before login); verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-24",
+      "summary": "Add UI entry points to reach Inbox and start a conversation from a user's profile, using existing TanStack Router navigation patterns.",
+      "acceptanceCriteria": [
+        "There is a clear way to navigate to the inbox from within the authenticated app shell (header and/or bottom navigation).",
+        "On another user’s profile page, there is a visible action to open a conversation with that user (and it is hidden/disabled on the current user’s own profile).",
+        "Navigation uses the existing TanStack Router approach already used in frontend/src/App.tsx."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/navigation/BottomNav.tsx",
+          "operation": "modify",
+          "description": "Add a new BottomNav item that links to the inbox route (/messages) using the existing TanStack Router Link pattern, providing a clear navigation entry point within the authenticated app shell. Keep behavior consistent with the authorization component’s guidance (authenticated-only data areas); verify the component's usage instructions before implementing."
         },
         {
-          "path": "frontend/src/pages/search/SearchPage.tsx",
+          "path": "frontend/src/components/profile/ProfileHeader.tsx",
           "operation": "modify",
-          "description": "Update the Users results rendering to pass the correct Principal text identifier through to the row/link component so clicking a user navigates to `/profile/$userId` reliably (no handle-based routing for profile loading)."
-        },
-        {
-          "path": "frontend/src/components/search/UserResultRow.tsx",
-          "operation": "modify",
-          "description": "Change the link target to `/profile/$userId` using the Principal text value provided by the updated search results (instead of using handle), ensuring navigation always supplies a valid Profile route parameter."
-        },
-        {
-          "path": "frontend/src/pages/profile/ProfilePage.tsx",
-          "operation": "modify",
-          "description": "Adjust ProfilePage error/empty-state handling so that genuine 'profile not found' (null profile with no query error) shows an appropriate not-found/empty state, while real failures continue to show the existing error UI; this ensures the fix addresses incorrect routing without masking real missing profiles."
+          "description": "Add a visible 'Message' action on other users’ profiles that navigates to /messages/$userId using TanStack Router Link, and hide/disable it on the current user’s own profile. Ensure this complements the existing FollowButton UI without changing shadcn/ui internals. Follow the authorization component’s guidance for authenticated experiences; verify the component's usage instructions before implementing."
         }
       ]
     }

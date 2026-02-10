@@ -4,6 +4,7 @@ import FollowButton from './FollowButton';
 import { Button } from '../ui/button';
 import type { UserProfile } from '../../backend';
 import { useInternetIdentity } from '../../hooks/useInternetIdentity';
+import { MessageCircle } from 'lucide-react';
 
 interface ProfileHeaderProps {
   userId: string;
@@ -31,7 +32,15 @@ export default function ProfileHeader({ userId, profile }: ProfileHeaderProps) {
               </Button>
             </Link>
           ) : (
-            <FollowButton userId={userId} />
+            <div className="flex gap-2">
+              <FollowButton userId={userId} />
+              <Link to={`/messages/${userId}`}>
+                <Button variant="outline" size="sm">
+                  <MessageCircle className="h-4 w-4 mr-2" />
+                  Message
+                </Button>
+              </Link>
+            </div>
           )}
         </div>
       </div>

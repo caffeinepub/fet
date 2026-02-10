@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useActor } from './useActor';
-import type { UserProfile, Post, Comment, PostId, CommentId } from '../backend';
+import type { UserProfile, Post, Comment, PostId, CommentId, ConversationSummary, Message } from '../backend';
 import { Principal } from '@dfinity/principal';
 import { ExternalBlob } from '../backend';
 
@@ -16,6 +16,8 @@ export const queryKeys = {
   isFollowing: (userId: string, targetId: string) => ['isFollowing', userId, targetId],
   searchUsers: (term: string, offset: number) => ['searchUsers', term, offset],
   searchPosts: (term: string, offset: number) => ['searchPosts', term, offset],
+  conversations: ['conversations'],
+  messages: (participantId: string, offset: number) => ['messages', participantId, offset],
 };
 
 // Profile Queries
@@ -313,5 +315,50 @@ export function useSearchPosts(searchTerm: string, offset: number = 0, limit: nu
       return actor.searchPosts(searchTerm, BigInt(offset), BigInt(limit));
     },
     enabled: !!actor && !actorFetching && !!searchTerm.trim(),
+  });
+}
+
+// Direct Messaging Queries
+export function useGetConversations() {
+  const { actor, isFetching: actorFetching } = useActor();
+
+  return useQuery<ConversationSummary[]>({
+    queryKey: queryKeys.conversations,
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getConversations();
+    },
+    enabled: !!actor && !actorFetching,
+  });
+}
+
+export function useGetMessages(participantId: string, offset: number = 0, limit: number = 50) {
+  const { actor, isFetching: actorFetching } = useActor();
+
+  return useQuery<Message[]>({
+    queryKey: queryKeys.messages(participantId, offset),
+    queryFn: async () => {
+      if (!actor) return [];
+      const principal = Principal.fromText(participantId);
+      return actor.getMessages(principal, BigInt(offset), BigInt(limit));
+    },
+    enabled: !!actor && !actorFetching && !!participantId,
+  });
+}
+
+export function useSendMessage() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ recipient, content }: { recipient: string; content: string }) => {
+      if (!actor) throw new Error('Actor not available');
+      const recipientPrincipal = Principal.fromText(recipient);
+      return actor.sendMessage(recipientPrincipal, content);
+    },
+    onSuccess: (_, { recipient }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.conversations });
+      queryClient.invalidateQueries({ queryKey: queryKeys.messages(recipient, 0) });
+    },
   });
 }

@@ -36,7 +36,22 @@ export const UserProfile = IDL.Record({
   'postsCount' : IDL.Nat,
   'avatar' : IDL.Opt(ExternalBlob),
 });
+export const ConversationId = IDL.Text;
+export const MessageId = IDL.Nat;
 export const Time = IDL.Int;
+export const Message = IDL.Record({
+  'id' : MessageId,
+  'content' : IDL.Text,
+  'recipient' : IDL.Principal,
+  'sender' : IDL.Principal,
+  'timestamp' : Time,
+});
+export const ConversationSummary = IDL.Record({
+  'id' : ConversationId,
+  'lastMessage' : IDL.Opt(Message),
+  'participant' : IDL.Principal,
+  'messageCount' : IDL.Nat,
+});
 export const Post = IDL.Record({
   'id' : PostId,
   'video' : IDL.Opt(ExternalBlob),
@@ -99,11 +114,17 @@ export const idlService = IDL.Service({
   'follow' : IDL.Func([IDL.Principal], [], []),
   'getCallerUserProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
   'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
+  'getConversations' : IDL.Func([], [IDL.Vec(ConversationSummary)], ['query']),
   'getCurrentUser' : IDL.Func([], [IDL.Principal], []),
   'getGlobalFeed' : IDL.Func([IDL.Nat, IDL.Nat], [IDL.Vec(Post)], ['query']),
   'getHomeFeed' : IDL.Func(
       [IDL.Principal, IDL.Nat, IDL.Nat],
       [IDL.Vec(Post)],
+      ['query'],
+    ),
+  'getMessages' : IDL.Func(
+      [IDL.Principal, IDL.Nat, IDL.Nat],
+      [IDL.Vec(Message)],
       ['query'],
     ),
   'getPost' : IDL.Func([PostId], [IDL.Opt(Post)], ['query']),
@@ -112,6 +133,7 @@ export const idlService = IDL.Service({
       [IDL.Vec(Comment)],
       ['query'],
     ),
+  'getUnreadMessagesCount' : IDL.Func([], [IDL.Nat], ['query']),
   'getUserPosts' : IDL.Func(
       [IDL.Principal, IDL.Nat, IDL.Nat],
       [IDL.Vec(Post)],
@@ -140,6 +162,7 @@ export const idlService = IDL.Service({
       [IDL.Vec(UserProfile)],
       ['query'],
     ),
+  'sendMessage' : IDL.Func([IDL.Principal, IDL.Text], [MessageId], []),
   'unfollow' : IDL.Func([IDL.Principal], [], []),
   'unlikePost' : IDL.Func([PostId], [], []),
 });
@@ -175,7 +198,22 @@ export const idlFactory = ({ IDL }) => {
     'postsCount' : IDL.Nat,
     'avatar' : IDL.Opt(ExternalBlob),
   });
+  const ConversationId = IDL.Text;
+  const MessageId = IDL.Nat;
   const Time = IDL.Int;
+  const Message = IDL.Record({
+    'id' : MessageId,
+    'content' : IDL.Text,
+    'recipient' : IDL.Principal,
+    'sender' : IDL.Principal,
+    'timestamp' : Time,
+  });
+  const ConversationSummary = IDL.Record({
+    'id' : ConversationId,
+    'lastMessage' : IDL.Opt(Message),
+    'participant' : IDL.Principal,
+    'messageCount' : IDL.Nat,
+  });
   const Post = IDL.Record({
     'id' : PostId,
     'video' : IDL.Opt(ExternalBlob),
@@ -238,11 +276,21 @@ export const idlFactory = ({ IDL }) => {
     'follow' : IDL.Func([IDL.Principal], [], []),
     'getCallerUserProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
     'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
+    'getConversations' : IDL.Func(
+        [],
+        [IDL.Vec(ConversationSummary)],
+        ['query'],
+      ),
     'getCurrentUser' : IDL.Func([], [IDL.Principal], []),
     'getGlobalFeed' : IDL.Func([IDL.Nat, IDL.Nat], [IDL.Vec(Post)], ['query']),
     'getHomeFeed' : IDL.Func(
         [IDL.Principal, IDL.Nat, IDL.Nat],
         [IDL.Vec(Post)],
+        ['query'],
+      ),
+    'getMessages' : IDL.Func(
+        [IDL.Principal, IDL.Nat, IDL.Nat],
+        [IDL.Vec(Message)],
         ['query'],
       ),
     'getPost' : IDL.Func([PostId], [IDL.Opt(Post)], ['query']),
@@ -251,6 +299,7 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(Comment)],
         ['query'],
       ),
+    'getUnreadMessagesCount' : IDL.Func([], [IDL.Nat], ['query']),
     'getUserPosts' : IDL.Func(
         [IDL.Principal, IDL.Nat, IDL.Nat],
         [IDL.Vec(Post)],
@@ -279,6 +328,7 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(UserProfile)],
         ['query'],
       ),
+    'sendMessage' : IDL.Func([IDL.Principal, IDL.Text], [MessageId], []),
     'unfollow' : IDL.Func([IDL.Principal], [], []),
     'unlikePost' : IDL.Func([PostId], [], []),
   });

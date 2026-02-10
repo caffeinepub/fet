@@ -1,14 +1,14 @@
 {
-  "frontend/src/App.tsx": "Main application component with TanStack Router setup, route definitions for auth and authenticated pages, and theme provider integration.",
+  "frontend/src/App.tsx": "Main application component with TanStack Router setup including new authenticated routes for inbox (/messages) and conversation (/messages/$userId) pages.",
   "frontend/src/index.css": "Global styles with OKLCH color system for light and dark modes, featuring a clean monochromatic design with intentional spacing and typography.",
   "frontend/tailwind.config.js": "Tailwind configuration with extended theme tokens, custom font stack, and design system utilities for consistent styling.",
-  "frontend/src/hooks/useQueries.ts": "React Query hooks for all backend operations including new useGetGlobalFeed hook for the global feed, enhanced useSearchUsers that returns UserSearchResult with principal field for proper navigation, and updated cache invalidation to include global feed.",
+  "frontend/src/hooks/useQueries.ts": "React Query hooks for all backend operations including posts, profiles, follows, likes, comments, search, and new direct messaging hooks (conversations, messages, send message) with proper cache invalidation.",
   "frontend/src/components/layout/AppLayout.tsx": "Main layout wrapper component with header, content area, and bottom navigation for authenticated screens.",
   "frontend/src/components/navigation/AppHeader.tsx": "Sticky header component with FET branding and logout button.",
-  "frontend/src/components/navigation/BottomNav.tsx": "Mobile-first bottom navigation bar with Home, Search, Create, and Profile tabs.",
+  "frontend/src/components/navigation/BottomNav.tsx": "Mobile-first bottom navigation bar with Home, Search, Create, Messages, and Profile tabs.",
   "frontend/src/components/branding/Wordmark.tsx": "Reusable FET logo component that displays the generated wordmark asset.",
   "frontend/src/components/profile/Avatar.tsx": "Avatar component with fallback to default avatar image and initials support.",
-  "frontend/src/components/profile/ProfileHeader.tsx": "Profile header displaying avatar, name, handle, bio, stats, and follow/edit buttons.",
+  "frontend/src/components/profile/ProfileHeader.tsx": "Profile header displaying avatar, name, handle, bio, stats, and action buttons including new Message button for other users' profiles alongside the Follow button.",
   "frontend/src/components/profile/FollowButton.tsx": "Follow/unfollow button with loading states and proper mutation handling.",
   "frontend/src/components/post/PostCard.tsx": "Post card component displaying video (with controls) or image, author info, caption, and interaction buttons with proper media type handling.",
   "frontend/src/components/post/LikeButton.tsx": "Like/unlike button with heart icon and count display.",
@@ -35,5 +35,7 @@
   "frontend/src/components/common/EmptyState.tsx": "Reusable empty state component with icon, title, description, and optional action button for consistent empty UI across the app.",
   "frontend/src/components/common/LoadingState.tsx": "Consistent loading indicator component with spinner and customizable message for all loading states.",
   "frontend/src/components/common/ErrorState.tsx": "Error display component with alert icon, message, and optional retry button for consistent error handling.",
-  "frontend/src/components/post/VideoPicker.tsx": "Video upload component with preview, validation (max 50MB), and file size checks, analogous to ImagePicker but for video files."
+  "frontend/src/components/post/VideoPicker.tsx": "Video upload component with preview, validation (max 50MB), and file size checks, analogous to ImagePicker but for video files.",
+  "frontend/src/pages/messages/InboxPage.tsx": "Inbox page that displays a list of all conversations with last message preview, participant info, and timestamp using LoadingState/ErrorState/EmptyState patterns.",
+  "frontend/src/pages/messages/ConversationPage.tsx": "Conversation page showing message history between current user and selected participant with real-time scrolling, message input form, and send functionality."
 }

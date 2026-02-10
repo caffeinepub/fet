@@ -9,21 +9,19 @@ import Principal "mo:core/Principal";
 import Iter "mo:core/Iter";
 import Runtime "mo:core/Runtime";
 import Int "mo:core/Int";
-import Migration "migration";
-
 import Storage "blob-storage/Storage";
 import MixinStorage "blob-storage/Mixin";
 import MixinAuthorization "authorization/MixinAuthorization";
 import AccessControl "authorization/access-control";
 
-// Specify migration in with-clause.
-(with migration = Migration.run)
 actor {
   include MixinStorage();
 
   // Types
   type PostId = Nat;
   type CommentId = Nat;
+  type ConversationId = Text;
+  type MessageId = Nat;
 
   public type UserProfile = {
     displayName : Text;
@@ -40,7 +38,7 @@ actor {
     author : Principal;
     caption : Text;
     image : ?Storage.ExternalBlob;
-    video : ?Storage.ExternalBlob; // New video field
+    video : ?Storage.ExternalBlob;
     timestamp : Time.Time;
     likesCount : Nat;
     commentsCount : Nat;
@@ -54,6 +52,21 @@ actor {
     timestamp : Time.Time;
   };
 
+  public type Message = {
+    id : MessageId;
+    sender : Principal;
+    recipient : Principal;
+    content : Text;
+    timestamp : Time.Time;
+  };
+
+  public type ConversationSummary = {
+    id : ConversationId;
+    participant : Principal;
+    lastMessage : ?Message;
+    messageCount : Nat;
+  };
+
   module UserProfile {
     public func compare(a : UserProfile, b : UserProfile) : Order.Order {
       Text.compare(a.displayName, b.displayName);
@@ -63,6 +76,12 @@ actor {
   module Post {
     public func compareByTimestamp(a : Post, b : Post) : Order.Order {
       Int.compare(b.timestamp, a.timestamp); // Reverse chronological
+    };
+  };
+
+  module Message {
+    public func compareByTimestamp(a : Message, b : Message) : Order.Order {
+      Int.compare(b.timestamp, a.timestamp);
     };
   };
 
@@ -78,6 +97,19 @@ actor {
   let followers = Map.empty<Principal, Set.Set<Principal>>();
   let following = Map.empty<Principal, Set.Set<Principal>>();
   let likes = Map.empty<PostId, Set.Set<Principal>>();
+  let conversations = Map.empty<ConversationId, {
+    participant1 : Principal;
+    participant2 : Principal;
+    messages : List.List<Message>;
+  }>();
+  var nextMessageId = 1;
+
+  // Helper type for conversation record
+  type ConversationRecord = {
+    participant1 : Principal;
+    participant2 : Principal;
+    messages : List.List<Message>;
+  };
 
   // Authentication (using anonymous guest system)
   public shared ({ caller }) func getCurrentUser() : async Principal {
@@ -236,7 +268,7 @@ actor {
       author = caller;
       caption;
       image;
-      video = null; // Legacy posts have no video
+      video = null;
       timestamp = Time.now();
       likesCount = 0;
       commentsCount = 0;
@@ -440,5 +472,127 @@ actor {
     );
     let end = if (offset + limit > matchingPosts.size()) { matchingPosts.size() } else { offset + limit };
     matchingPosts.sliceToArray(offset, end);
+  };
+
+  // Direct Messaging (1:1)
+  // Deterministic conversation ID based on participants
+  func getConversationId(participant1 : Principal, participant2 : Principal) : ConversationId {
+    if (participant1.toText() < participant2.toText()) {
+      participant1.toText() # "-" # participant2.toText();
+    } else {
+      participant2.toText() # "-" # participant1.toText();
+    };
+  };
+
+  // Send message
+  public shared ({ caller }) func sendMessage(recipient : Principal, content : Text) : async MessageId {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
+      Runtime.trap("Unauthorized: Only users can send messages");
+    };
+
+    if (caller == recipient) {
+      Runtime.trap("Cannot send messages to yourself");
+    };
+
+    let conversationId = getConversationId(caller, recipient);
+    let messageId = nextMessageId;
+    nextMessageId += 1;
+
+    let newMessage : Message = {
+      id = messageId;
+      sender = caller;
+      recipient;
+      content;
+      timestamp = Time.now();
+    };
+
+    switch (conversations.get(conversationId)) {
+      case (null) {
+        let newConversation : ConversationRecord = {
+          participant1 = caller;
+          participant2 = recipient;
+          messages = List.empty<Message>();
+        };
+        newConversation.messages.add(newMessage);
+        conversations.add(conversationId, newConversation);
+      };
+      case (?existing) {
+        existing.messages.add(newMessage);
+      };
+    };
+
+    messageId;
+  };
+
+  // Get conversation summaries (inbox)
+  public query ({ caller }) func getConversations() : async [ConversationSummary] {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
+      Runtime.trap("Unauthorized: Only users can fetch conversations");
+    };
+
+    conversations.entries().toArray().foldLeft(
+      List.empty<ConversationSummary>(),
+      func(acc, (_convId, conversation)) {
+        let filteredMessages = conversation.messages.toArray().filter(
+          func(m) { m.sender == caller or m.recipient == caller }
+        );
+        if (filteredMessages.size() > 0) {
+          let ?lastMessage = filteredMessages.reverse().values().next() else {
+            return acc;
+          };
+          let participant = if (caller == conversation.participant1) {
+            conversation.participant2;
+          } else { conversation.participant1 };
+          let summary : ConversationSummary = {
+            id = getConversationId(conversation.participant1, conversation.participant2);
+            participant;
+            lastMessage = ?lastMessage;
+            messageCount = filteredMessages.size();
+          };
+          acc.add(summary);
+        };
+        acc;
+      },
+    ).toArray();
+  };
+
+  // Get messages for a conversation (paginated, chronological order)
+  // SECURITY FIX: Verify caller is a participant in the requested conversation
+  public query ({ caller }) func getMessages(participant : Principal, offset : Nat, limit : Nat) : async [Message] {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
+      Runtime.trap("Unauthorized: Only users can fetch messages");
+    };
+
+    // SECURITY: Verify the caller is actually part of this conversation
+    let conversationId = getConversationId(caller, participant);
+
+    switch (conversations.get(conversationId)) {
+      case (null) { [] };
+      case (?conversation) {
+        // Double-check: only return messages where caller is sender or recipient
+        let filteredMessages = conversation.messages.toArray().filter(
+          func(m) {
+            (m.sender == caller and m.recipient == participant) or
+            (m.sender == participant and m.recipient == caller)
+          }
+        );
+        let start = if (offset > filteredMessages.size()) { filteredMessages.size() } else { offset };
+        let end = if (offset + limit > filteredMessages.size()) {
+          filteredMessages.size();
+        } else { offset + limit };
+        filteredMessages.sliceToArray(start, end);
+      };
+    };
+  };
+
+  // Get unread messages count
+  public query ({ caller }) func getUnreadMessagesCount() : async Nat {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
+      Runtime.trap("Unauthorized: Only users can fetch unread count");
+    };
+
+    // IC backend currently cannot persist unread state,
+    // so always returns 0 (placeholder for potential future feature)
+    0;
   };
 };

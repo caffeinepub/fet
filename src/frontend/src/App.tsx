@@ -11,6 +11,8 @@ import FollowingListPage from './pages/profile/FollowingListPage';
 import CreatePostPage from './pages/post/CreatePostPage';
 import PostDetailPage from './pages/post/PostDetailPage';
 import SearchPage from './pages/search/SearchPage';
+import InboxPage from './pages/messages/InboxPage';
+import ConversationPage from './pages/messages/ConversationPage';
 import AppLayout from './components/layout/AppLayout';
 import ProfileSetupModal from './components/auth/ProfileSetupModal';
 import { Toaster } from './components/ui/sonner';
@@ -114,6 +116,18 @@ const postDetailRoute = createRoute({
   component: PostDetailPage,
 });
 
+const inboxRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/messages',
+  component: InboxPage,
+});
+
+const conversationRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: '/messages/$userId',
+  component: ConversationPage,
+});
+
 const routeTree = rootRoute.addChildren([
   loginRoute,
   signupRoute,
@@ -126,6 +140,8 @@ const routeTree = rootRoute.addChildren([
     followersRoute,
     followingRoute,
     postDetailRoute,
+    inboxRoute,
+    conversationRoute,
   ]),
 ]);
 

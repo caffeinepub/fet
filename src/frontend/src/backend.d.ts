@@ -24,6 +24,8 @@ export interface Comment {
     postId: PostId;
 }
 export type PostId = bigint;
+export type ConversationId = string;
+export type MessageId = bigint;
 export interface Post {
     id: PostId;
     video?: ExternalBlob;
@@ -33,6 +35,19 @@ export interface Post {
     commentsCount: bigint;
     image?: ExternalBlob;
     likesCount: bigint;
+}
+export interface Message {
+    id: MessageId;
+    content: string;
+    recipient: Principal;
+    sender: Principal;
+    timestamp: Time;
+}
+export interface ConversationSummary {
+    id: ConversationId;
+    lastMessage?: Message;
+    participant: Principal;
+    messageCount: bigint;
 }
 export interface UserProfile {
     bio: string;
@@ -57,11 +72,14 @@ export interface backendInterface {
     follow(userToFollow: Principal): Promise<void>;
     getCallerUserProfile(): Promise<UserProfile | null>;
     getCallerUserRole(): Promise<UserRole>;
+    getConversations(): Promise<Array<ConversationSummary>>;
     getCurrentUser(): Promise<Principal>;
     getGlobalFeed(offset: bigint, limit: bigint): Promise<Array<Post>>;
     getHomeFeed(user: Principal, offset: bigint, limit: bigint): Promise<Array<Post>>;
+    getMessages(participant: Principal, offset: bigint, limit: bigint): Promise<Array<Message>>;
     getPost(postId: PostId): Promise<Post | null>;
     getPostComments(postId: PostId, offset: bigint, limit: bigint): Promise<Array<Comment>>;
+    getUnreadMessagesCount(): Promise<bigint>;
     getUserPosts(user: Principal, offset: bigint, limit: bigint): Promise<Array<Post>>;
     getUserProfile(user: Principal): Promise<UserProfile | null>;
     isCallerAdmin(): Promise<boolean>;
@@ -70,6 +88,7 @@ export interface backendInterface {
     saveCallerUserProfile(profile: UserProfile): Promise<void>;
     searchPosts(searchTerm: string, offset: bigint, limit: bigint): Promise<Array<Post>>;
     searchUsers(searchTerm: string, offset: bigint, limit: bigint): Promise<Array<UserProfile>>;
+    sendMessage(recipient: Principal, content: string): Promise<MessageId>;
     unfollow(userToUnfollow: Principal): Promise<void>;
     unlikePost(postId: PostId): Promise<void>;
 }

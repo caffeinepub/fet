@@ -1,5 +1,5 @@
 import { Link, useRouterState } from '@tanstack/react-router';
-import { Home, Search, PlusSquare, User } from 'lucide-react';
+import { Home, Search, PlusSquare, User, MessageCircle } from 'lucide-react';
 import { useInternetIdentity } from '../../hooks/useInternetIdentity';
 import { cn } from '../../lib/utils';
 
@@ -14,6 +14,7 @@ export default function BottomNav() {
     { to: '/', icon: Home, label: 'Home' },
     { to: '/search', icon: Search, label: 'Search' },
     { to: '/create', icon: PlusSquare, label: 'Create' },
+    { to: '/messages', icon: MessageCircle, label: 'Messages' },
     { to: `/profile/${userId}`, icon: User, label: 'Profile' },
   ];
 

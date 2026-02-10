@@ -2,11 +2,12 @@
   "kind": "feature_evidence_report",
   "features": [
     {
-      "featureId": "feature-add-a-global-public-posts-feed-so-authenticated-users-can-browse-posts-from-all-users-not-only-followed-accounts-with-reverse-chronological-ordering-and-pagination",
-      "featureTitle": "Add a global/public posts feed so authenticated users can browse posts from all users (not only followed accounts), with reverse-chronological ordering and pagination.",
+      "featureId": "feature-add-frontend-routes-and-pages-for-direct-messaging-an-inbox-page-to-list-conversations-and-a-conversation-page-to-view-message-history-and-send-new-messages-to-a-selected-user",
+      "featureTitle": "Add frontend routes and pages for direct messaging: an Inbox page to list conversations, and a Conversation page to view message history and send new messages to a selected user.",
       "files": [
-        "frontend/src/hooks/useQueries.ts",
-        "frontend/src/pages/feed/FeedPage.tsx"
+        "frontend/src/App.tsx",
+        "frontend/src/pages/messages/ConversationPage.tsx",
+        "frontend/src/pages/messages/InboxPage.tsx"
       ],
       "components": [
         "authorization@4.0.0",
@@ -18,18 +19,15 @@
         "github-export-icp-cli@1.0.0"
       ],
       "testIds": [
-        "REQ-18"
+        "REQ-22"
       ],
       "confidence": "high"
     },
     {
-      "featureId": "feature-fix-the-search-user-navigation-bug-so-that-clicking-a-user-from-search-reliably-opens-that-user-s-profile-page-without-showing-the-failed-to-load-profile-error",
-      "featureTitle": "Fix the search user navigation bug so that clicking a user from Search reliably opens that user’s profile page without showing the \"Failed to load profile\" error.",
+      "featureId": "feature-extend-the-frontend-react-query-data-layer-to-call-the-new-backend-dm-methods-including-appropriate-query-keys-caching-loading-error-states-and-cache-invalidation-after-sending-a-message",
+      "featureTitle": "Extend the frontend React Query data layer to call the new backend DM methods, including appropriate query keys, caching, loading/error states, and cache invalidation after sending a message.",
       "files": [
-        "frontend/src/components/search/UserResultRow.tsx",
-        "frontend/src/hooks/useQueries.ts",
-        "frontend/src/pages/profile/ProfilePage.tsx",
-        "frontend/src/pages/search/SearchPage.tsx"
+        "frontend/src/hooks/useQueries.ts"
       ],
       "components": [
         "authorization@4.0.0",
@@ -41,7 +39,28 @@
         "github-export-icp-cli@1.0.0"
       ],
       "testIds": [
-        "REQ-19"
+        "REQ-23"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-entry-points-in-the-ui-to-start-view-private-messages-including-adding-a-navigation-entry-to-reach-the-inbox-and-adding-a-way-to-message-a-user-from-their-profile-page",
+      "featureTitle": "Add entry points in the UI to start/view private messages, including adding a navigation entry to reach the inbox and adding a way to message a user from their profile page.",
+      "files": [
+        "frontend/src/components/navigation/BottomNav.tsx",
+        "frontend/src/components/profile/ProfileHeader.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-24"
       ],
       "confidence": "high"
     }

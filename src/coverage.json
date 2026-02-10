@@ -1,65 +1,86 @@
 {
   "kind": "coverage_report",
   "version": "1.0",
-  "generatedAt": "2026-02-10T12:19:11.763Z",
+  "generatedAt": "2026-02-10T12:38:39.395Z",
   "sources": {
     "buildRequest": true,
     "implementationPlan": true
   },
   "requirements": {
-    "total": 2,
-    "implemented": 2,
+    "total": 5,
+    "implemented": 3,
     "items": [
       {
-        "id": "REQ-18",
-        "summary": "Add a global/public posts feed so authenticated users can browse posts from all users (not only followed accounts), with reverse-chronological ordering and pagination.",
+        "id": "REQ-20",
+        "summary": "Add backend data models and storage for private direct messages (1:1 conversations) between user accounts, including message sender, recipient, content text, and timestamp, and a deterministic conversation/thread identifier derived from the two participants.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-21",
+        "summary": "Implement backend canister methods to support direct messaging: send a message to another Principal, list the current user’s conversations (showing the other participant and last-message metadata), and fetch messages for a conversation with pagination ordered by timestamp (newest-first or oldest-first, but consistent and documented in code).",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-22",
+        "summary": "Add frontend routes and pages for direct messaging: an Inbox page to list conversations, and a Conversation page to view message history and send new messages to a selected user.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/src/hooks/useQueries.ts",
-          "frontend/src/pages/feed/FeedPage.tsx"
+          "frontend/src/pages/messages/InboxPage.tsx",
+          "frontend/src/pages/messages/ConversationPage.tsx",
+          "frontend/src/App.tsx"
         ],
         "matchedFiles": [
-          "frontend/src/hooks/useQueries.ts",
-          "frontend/src/pages/feed/FeedPage.tsx"
+          "frontend/src/pages/messages/InboxPage.tsx",
+          "frontend/src/pages/messages/ConversationPage.tsx",
+          "frontend/src/App.tsx"
         ]
       },
       {
-        "id": "REQ-19",
-        "summary": "Fix the search user navigation bug so that clicking a user from Search reliably opens that user’s profile page without showing the \"Failed to load profile\" error.",
+        "id": "REQ-23",
+        "summary": "Extend the frontend React Query data layer to call the new backend DM methods, including appropriate query keys, caching, loading/error states, and cache invalidation after sending a message.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/src/backend.d.ts",
-          "frontend/src/hooks/useQueries.ts",
-          "frontend/src/pages/search/SearchPage.tsx",
-          "frontend/src/components/search/UserResultRow.tsx",
-          "frontend/src/pages/profile/ProfilePage.tsx"
+          "frontend/src/hooks/useQueries.ts"
         ],
         "matchedFiles": [
-          "frontend/src/backend.d.ts",
-          "frontend/src/hooks/useQueries.ts",
-          "frontend/src/pages/search/SearchPage.tsx",
-          "frontend/src/components/search/UserResultRow.tsx",
-          "frontend/src/pages/profile/ProfilePage.tsx"
+          "frontend/src/hooks/useQueries.ts"
+        ]
+      },
+      {
+        "id": "REQ-24",
+        "summary": "Add entry points in the UI to start/view private messages, including adding a navigation entry to reach the inbox and adding a way to message a user from their profile page.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/navigation/BottomNav.tsx",
+          "frontend/src/components/profile/ProfileHeader.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/navigation/BottomNav.tsx",
+          "frontend/src/components/profile/ProfileHeader.tsx"
         ]
       }
     ]
   },
   "changedFiles": [
     "backend/main.mo",
-    "backend/migration.mo",
     "build-request.json",
     "feature_evidence.json",
     "frontend-file-summaries.txt",
     "frontend-implementation-plan.json",
+    "frontend/src/App.tsx",
     "frontend/src/backend.d.ts",
     "frontend/src/backend.ts",
-    "frontend/src/components/search/UserResultRow.tsx",
+    "frontend/src/components/navigation/BottomNav.tsx",
+    "frontend/src/components/profile/ProfileHeader.tsx",
     "frontend/src/declarations/backend.did.d.ts",
     "frontend/src/declarations/backend.did.js",
     "frontend/src/hooks/useQueries.ts",
-    "frontend/src/pages/feed/FeedPage.tsx",
-    "frontend/src/pages/profile/ProfilePage.tsx",
-    "frontend/src/pages/search/SearchPage.tsx",
+    "frontend/src/pages/messages/ConversationPage.tsx",
+    "frontend/src/pages/messages/InboxPage.tsx",
     "project_state.json",
     "scratch/component-selection.json",
     "spec.md",

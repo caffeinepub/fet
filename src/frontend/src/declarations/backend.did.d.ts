@@ -18,7 +18,22 @@ export interface Comment {
   'postId' : PostId,
 }
 export type CommentId = bigint;
+export type ConversationId = string;
+export interface ConversationSummary {
+  'id' : ConversationId,
+  'lastMessage' : [] | [Message],
+  'participant' : Principal,
+  'messageCount' : bigint,
+}
 export type ExternalBlob = Uint8Array;
+export interface Message {
+  'id' : MessageId,
+  'content' : string,
+  'recipient' : Principal,
+  'sender' : Principal,
+  'timestamp' : Time,
+}
+export type MessageId = bigint;
 export interface Post {
   'id' : PostId,
   'video' : [] | [ExternalBlob],
@@ -85,11 +100,14 @@ export interface _SERVICE {
   'follow' : ActorMethod<[Principal], undefined>,
   'getCallerUserProfile' : ActorMethod<[], [] | [UserProfile]>,
   'getCallerUserRole' : ActorMethod<[], UserRole>,
+  'getConversations' : ActorMethod<[], Array<ConversationSummary>>,
   'getCurrentUser' : ActorMethod<[], Principal>,
   'getGlobalFeed' : ActorMethod<[bigint, bigint], Array<Post>>,
   'getHomeFeed' : ActorMethod<[Principal, bigint, bigint], Array<Post>>,
+  'getMessages' : ActorMethod<[Principal, bigint, bigint], Array<Message>>,
   'getPost' : ActorMethod<[PostId], [] | [Post]>,
   'getPostComments' : ActorMethod<[PostId, bigint, bigint], Array<Comment>>,
+  'getUnreadMessagesCount' : ActorMethod<[], bigint>,
   'getUserPosts' : ActorMethod<[Principal, bigint, bigint], Array<Post>>,
   'getUserProfile' : ActorMethod<[Principal], [] | [UserProfile]>,
   'isCallerAdmin' : ActorMethod<[], boolean>,
@@ -98,6 +116,7 @@ export interface _SERVICE {
   'saveCallerUserProfile' : ActorMethod<[UserProfile], undefined>,
   'searchPosts' : ActorMethod<[string, bigint, bigint], Array<Post>>,
   'searchUsers' : ActorMethod<[string, bigint, bigint], Array<UserProfile>>,
+  'sendMessage' : ActorMethod<[Principal, string], MessageId>,
   'unfollow' : ActorMethod<[Principal], undefined>,
   'unlikePost' : ActorMethod<[PostId], undefined>,
 }

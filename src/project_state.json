@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "projectStateVersion": 7,
-  "summary": "Build a scaled-down web-only social platform inspired by Instagram for project \"FET\", using a React frontend and Motoko backend, focusing on core web features (accounts, profiles, posts, feed, follows, likes/comments, search, clean UI) plus video upload support for posts.",
+  "projectStateVersion": 9,
+  "summary": "Build a scaled-down web-only social platform inspired by Instagram for project \"FET\", using a React frontend and Motoko backend, focusing on core web features (accounts, profiles, posts, feed, follows, likes/comments, search, clean UI) plus video upload support for posts, and adding private direct messaging between user accounts (initially requested for mutual followers / between accounts).",
   "architectural_notes": [
     "Target is a web-only app (not native iOS/Android).",
     "Frontend: React.",
@@ -12,7 +12,7 @@
   "known_issues": [
     "Search results: clicking a user account from search sometimes navigates to the profile page but shows 'Failed to load' error instead of loading the user profile."
   ],
-  "isFixRequest": true,
+  "isFixRequest": false,
   "existing_features": [
     {
       "id": "feature-create-a-coherent-modern-visual-theme-for-fet-and-apply-it-consistently-across-all-screens-colors-typography-spacing-components-dark-light-styling-if-included-the-style-should-feel-like-a-clean-contemporary-social-app-but-must-avoid-default-looking-boilerplate-ui",
@@ -141,6 +141,30 @@
         "REQ-19"
       ],
       "version": 1
+    },
+    {
+      "id": "feature-add-frontend-routes-and-pages-for-direct-messaging-an-inbox-page-to-list-conversations-and-a-conversation-page-to-view-message-history-and-send-new-messages-to-a-selected-user",
+      "title": "Add frontend routes and pages for direct messaging: an Inbox page to list conversations, and a Conversation page to view message history and send new messages to a selected user.",
+      "reqIds": [
+        "REQ-22"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-extend-the-frontend-react-query-data-layer-to-call-the-new-backend-dm-methods-including-appropriate-query-keys-caching-loading-error-states-and-cache-invalidation-after-sending-a-message",
+      "title": "Extend the frontend React Query data layer to call the new backend DM methods, including appropriate query keys, caching, loading/error states, and cache invalidation after sending a message.",
+      "reqIds": [
+        "REQ-23"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-entry-points-in-the-ui-to-start-view-private-messages-including-adding-a-navigation-entry-to-reach-the-inbox-and-adding-a-way-to-message-a-user-from-their-profile-page",
+      "title": "Add entry points in the UI to start/view private messages, including adding a navigation entry to reach the inbox and adding a way to message a user from their profile page.",
+      "reqIds": [
+        "REQ-24"
+      ],
+      "version": 1
     }
   ],
   "new_feature_requests": [
@@ -226,6 +250,28 @@
       "id": "AR-22",
       "summary": "Add public post visibility / explore feed so all users can view posts even without following the author",
       "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-23",
+      "summary": "Private direct messaging between user accounts (DMs), initially between accounts (optionally restricted to mutual followers)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-24",
+      "summary": "Add backend data models and storage for private direct messages (1:1 conversations) between user accounts, including message sender, recipient, content text, and timestamp, and a deterministic conversation/thread identifier derived from the two participants.",
+      "reqIds": [
+        "REQ-20"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-25",
+      "summary": "Implement backend canister methods to support direct messaging: send a message to another Principal, list the current user’s conversations (showing the other participant and last-message metadata), and fetch messages for a conversation with pagination ordered by timestamp (newest-first or oldest-first, but consistent and documented in code).",
+      "reqIds": [
+        "REQ-21"
+      ],
       "status": "pending"
     }
   ],

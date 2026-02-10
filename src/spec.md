@@ -1,13 +1,13 @@
 # Specification
 
 ## Summary
-**Goal:** Let authenticated users browse a global/public posts feed (in addition to the existing followed-only feed) and fix Search user navigation so profiles open reliably.
+**Goal:** Add private 1:1 direct messaging between authenticated user accounts.
 
 **Planned changes:**
-- Backend: add a new query to fetch posts from all users in reverse-chronological order with offset/limit pagination, while keeping the existing followed-only home feed unchanged.
-- Frontend: update the Feed screen to provide a clear switch between followed-only and global feeds, with pagination state resetting when switching and “Load More” behavior consistent with the current UX.
-- Frontend/Backend: ensure creating a post invalidates/refetches both feed modes so new posts appear appropriately.
-- Backend: ensure user search results include the user identifier (Principal text) needed to load a profile.
-- Frontend: update Search result navigation to route to `/profile/$userId` using the returned Principal text so the Profile page loads without erroneous “Failed to load profile” errors.
+- Add backend Motoko data models and in-canister storage for direct messages, including sender/recipient Principals, text content, timestamp, message id, and a deterministic thread id per user pair.
+- Implement backend methods to send a DM, list the caller’s conversations (with last-message preview metadata), and fetch messages for a thread with offset/limit pagination and consistent ordering, enforcing participant-only access and rejecting self-messaging.
+- Add authenticated frontend routes/pages for an Inbox (/messages) and a Conversation view (e.g. /messages/$userId) to display message history and send new messages, using existing loading/error/empty state patterns and English UI text.
+- Extend the React Query data layer with hooks to list conversations, fetch conversation messages, and send messages, including appropriate caching and invalidation after sending.
+- Add UI entry points to access messages: navigation link to the inbox and a “message user” action on other users’ profile pages (hidden/disabled on own profile), using the existing TanStack Router approach.
 
-**User-visible outcome:** Signed-in users can switch between a followed-only feed and a global feed of all posts (with pagination), and tapping a user from Search reliably opens that user’s profile page.
+**User-visible outcome:** Signed-in users can navigate to an inbox, start/view a private conversation with another user, see message history, and send text-only direct messages.
