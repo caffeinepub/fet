@@ -1,0 +1,69 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Global posts feed toggle and reliable search-to-profile navigation",
+  "requirements": [
+    {
+      "id": "REQ-18",
+      "summary": "Add a global/public feed mode alongside the existing followed-only feed with pagination, mode switching, and cache invalidation on post creation.",
+      "acceptanceCriteria": [
+        "Backend exposes a new query method that returns all posts (from any author) ordered reverse-chronologically and supports offset/limit pagination.",
+        "Existing followed-only home feed behavior remains available (do not remove or repurpose the current getHomeFeed behavior).",
+        "Frontend Feed screen provides an obvious way to switch between the existing followed-only feed and the new global feed (e.g., tabs/segmented control).",
+        "Switching between feed modes resets pagination offset appropriately to avoid mixing results.",
+        "Global feed supports \"Load More\" pagination consistent with the current feed UX.",
+        "Creating a post invalidates/refetches both the followed-only feed and the global feed so the new post appears where applicable."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add a globalFeed query key and a useGetGlobalFeed hook wired to the backend's global feed capability; update the create-post mutation to also invalidate the global feed cache (in addition to the existing home feed invalidation) so new posts appear in both feeds where applicable."
+        },
+        {
+          "path": "frontend/src/pages/feed/FeedPage.tsx",
+          "operation": "modify",
+          "description": "Update the Feed screen UI to include an obvious feed-mode switch between Followed and Global (use the shadcn-ui Tabs/segmented-control style already used elsewhere; verify the component's usage instructions before implementing), and ensure switching modes resets pagination offset/state before fetching. Maintain existing Load More behavior for both modes and keep the followed-only feed semantics intact."
+        }
+      ]
+    },
+    {
+      "id": "REQ-19",
+      "summary": "Fix Search user click-through so it navigates to a principal-based profile route that ProfilePage can load, and improve missing-profile handling.",
+      "acceptanceCriteria": [
+        "Clicking a user row in Search navigates to a valid profile route parameter that the Profile page can load successfully.",
+        "Backend search results for users include the user identifier needed to load profiles (Principal text), not only the handle/display fields.",
+        "Frontend updates SearchPage/UserResultRow to link to `/profile/$userId` using the correct Principal text value returned by the backend search method.",
+        "The existing backend searchUsers method is not broken for any existing callers (either keep it intact or add a new method and update frontend to use the new one).",
+        "If a user profile truly does not exist, the UI continues to show an appropriate error/empty state; the fix specifically resolves the erroneous failures caused by incorrect routing/identifiers."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/backend.d.ts",
+          "operation": "modify",
+          "description": "Update the frontend backend type definitions to reflect the enhanced user-search return shape that includes the user identifier required for profile navigation (Principal text), while preserving the existing searchUsers typing for compatibility."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Update the user-search query hook to consume the backend capability that returns user search results including the Principal text identifier (keeping existing callers working), and expose that identifier to the UI so Search can navigate to `/profile/$userId` with a loadable route param."
+        },
+        {
+          "path": "frontend/src/pages/search/SearchPage.tsx",
+          "operation": "modify",
+          "description": "Update the Users results rendering to pass the correct Principal text identifier through to the row/link component so clicking a user navigates to `/profile/$userId` reliably (no handle-based routing for profile loading)."
+        },
+        {
+          "path": "frontend/src/components/search/UserResultRow.tsx",
+          "operation": "modify",
+          "description": "Change the link target to `/profile/$userId` using the Principal text value provided by the updated search results (instead of using handle), ensuring navigation always supplies a valid Profile route parameter."
+        },
+        {
+          "path": "frontend/src/pages/profile/ProfilePage.tsx",
+          "operation": "modify",
+          "description": "Adjust ProfilePage error/empty-state handling so that genuine 'profile not found' (null profile with no query error) shows an appropriate not-found/empty state, while real failures continue to show the existing error UI; this ensures the fix addresses incorrect routing without masking real missing profiles."
+        }
+      ]
+    }
+  ]
+}

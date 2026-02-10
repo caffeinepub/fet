@@ -1,0 +1,62 @@
+{
+  "kind": "build_request",
+  "title": "Add global (public) posts feed and fix search-to-profile navigation error",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-18",
+      "text": "Add a global/public posts feed so authenticated users can browse posts from all users (not only followed accounts), with reverse-chronological ordering and pagination.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "Add a feature everyone who uses the app can see the post even if you don't follow them"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend exposes a new query method that returns all posts (from any author) ordered reverse-chronologically and supports offset/limit pagination.",
+        "Existing followed-only home feed behavior remains available (do not remove or repurpose the current getHomeFeed behavior).",
+        "Frontend Feed screen provides an obvious way to switch between the existing followed-only feed and the new global feed (e.g., tabs/segmented control).",
+        "Switching between feed modes resets pagination offset appropriately to avoid mixing results.",
+        "Global feed supports \"Load More\" pagination consistent with the current feed UX.",
+        "Creating a post invalidates/refetches both the followed-only feed and the global feed so the new post appears where applicable."
+      ]
+    },
+    {
+      "id": "REQ-19",
+      "text": "Fix the search user navigation bug so that clicking a user from Search reliably opens that user’s profile page without showing the \"Failed to load profile\" error.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "fix the bug in the search area when we click on a person account after we search it it only shows error failed to load"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Clicking a user row in Search navigates to a valid profile route parameter that the Profile page can load successfully.",
+        "Backend search results for users include the user identifier needed to load profiles (Principal text), not only the handle/display fields.",
+        "Frontend updates SearchPage/UserResultRow to link to `/profile/$userId` using the correct Principal text value returned by the backend search method.",
+        "The existing backend searchUsers method is not broken for any existing callers (either keep it intact or add a new method and update frontend to use the new one).",
+        "If a user profile truly does not exist, the UI continues to show an appropriate error/empty state; the fix specifically resolves the erroneous failures caused by incorrect routing/identifiers."
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single Motoko actor in backend/main.mo (no additional backend services).",
+    "Only create/modify backend/migration.mo if a state/schema upgrade is required; avoid migrations if not needed.",
+    "Do not edit frontend immutable paths: frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, frontend/src/components/ui."
+  ],
+  "nonGoals": [
+    "Do not implement unauthenticated/public browsing; this request is for visibility among app users.",
+    "Do not change the existing followed-only feed semantics; add global visibility as an additional feed/view.",
+    "Do not add real-time updates (no websockets/push)."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

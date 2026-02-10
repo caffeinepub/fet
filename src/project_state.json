@@ -1,0 +1,236 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 7,
+  "summary": "Build a scaled-down web-only social platform inspired by Instagram for project \"FET\", using a React frontend and Motoko backend, focusing on core web features (accounts, profiles, posts, feed, follows, likes/comments, search, clean UI) plus video upload support for posts.",
+  "architectural_notes": [
+    "Target is a web-only app (not native iOS/Android).",
+    "Frontend: React.",
+    "Backend: Motoko.",
+    "Media handling must support video uploads (upload, storage, and playback) in addition to images.",
+    "Home feed currently follow-only; add a public/global posts surface (e.g., Explore/Public feed) so users can view posts without following authors."
+  ],
+  "known_issues": [
+    "Search results: clicking a user account from search sometimes navigates to the profile page but shows 'Failed to load' error instead of loading the user profile."
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-create-a-coherent-modern-visual-theme-for-fet-and-apply-it-consistently-across-all-screens-colors-typography-spacing-components-dark-light-styling-if-included-the-style-should-feel-like-a-clean-contemporary-social-app-but-must-avoid-default-looking-boilerplate-ui",
+      "title": "Create a coherent, modern visual theme for FET and apply it consistently across all screens (colors, typography, spacing, components, dark/light styling if included). The style should feel like a clean contemporary social app, but must avoid default-looking boilerplate UI.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-user-authentication-for-the-web-app-with-sign-up-and-login-using-email-password-including-basic-validation-and-error-states-persist-authenticated-sessions-so-users-remain-logged-in-on-refresh",
+      "title": "Implement user authentication for the web app with sign up and login using email + password, including basic validation and error states. Persist authenticated sessions so users remain logged in on refresh.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-user-profiles-each-user-has-a-public-profile-page-with-display-name-handle-bio-avatar-image-and-follower-following-counts-allow-the-logged-in-user-to-edit-their-own-profile-bio-avatar-display-name-handle",
+      "title": "Implement user profiles: each user has a public profile page with display name/handle, bio, avatar image, and follower/following counts; allow the logged-in user to edit their own profile (bio + avatar + display name/handle).",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-post-creation-with-image-upload-and-caption-text-posts-must-appear-on-the-author-s-profile-and-in-feeds-after-creation",
+      "title": "Implement post creation with image upload and caption text. Posts must appear on the author’s profile and in feeds after creation.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-home-feed-that-shows-posts-from-accounts-the-logged-in-user-follows-ordered-reverse-chronologically-with-basic-pagination-load-more-infinite-scroll",
+      "title": "Implement a home feed that shows posts from accounts the logged-in user follows, ordered reverse-chronologically, with basic pagination (load more / infinite scroll).",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-follow-unfollow-functionality-including-follower-following-lists-on-profile-pages-and-correct-counts-enforce-that-users-cannot-follow-themselves",
+      "title": "Implement follow/unfollow functionality, including follower/following lists on profile pages and correct counts. Enforce that users cannot follow themselves.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-post-interactions-like-unlike-and-commenting-on-posts-display-like-counts-and-a-comment-list-per-post-with-timestamps-and-author-attribution",
+      "title": "Implement post interactions: like/unlike and commenting on posts. Display like counts and a comment list per post with timestamps and author attribution.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-basic-search-for-users-and-posts-caption-text-provide-a-search-page-with-results-tabs-sections-and-navigation-to-user-profiles-and-post-detail-views",
+      "title": "Implement basic search for users and posts (caption text). Provide a search page with results tabs/sections and navigation to user profiles and post detail views.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-essential-navigation-and-routing-authenticated-app-shell-with-bottom-top-navigation-feed-search-create-profile-and-public-routes-for-login-signup",
+      "title": "Add essential navigation and routing: authenticated app shell with bottom/top navigation (Feed, Search, Create, Profile) and public routes for Login/Signup.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-frontend-data-layer-use-react-query-for-all-backend-calls-with-caching-loading-states-and-error-handling-for-the-main-flows-auth-feed-profile-post-creation-follow-like-comment-search",
+      "title": "Frontend data layer: use React Query for all backend calls with caching, loading states, and error handling for the main flows (auth, feed, profile, post creation, follow, like, comment, search).",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-and-render-generated-static-image-assets-for-branding-and-defaults-logo-and-default-avatar-store-them-under-frontend-public-assets-generated-and-ensure-the-ui-uses-them-where-appropriate-e-g-header-logo-default-avatar-fallback",
+      "title": "Add and render generated static image assets for branding and defaults (logo and default avatar). Store them under frontend/public/assets/generated and ensure the UI uses them where appropriate (e.g., header/logo, default avatar fallback).",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-create-post-page-to-allow-selecting-and-uploading-a-video-file-in-addition-to-an-image-file-with-clear-user-facing-controls-to-pick-remove-media-preview-the-selected-media-and-show-upload-progress",
+      "title": "Update the Create Post page to allow selecting and uploading a video file in addition to an image file, with clear user-facing controls to pick/remove media, preview the selected media, and show upload progress.",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-frontend-data-layer-react-query-hooks-to-call-the-new-backend-create-post-method-that-supports-optional-video-while-keeping-existing-caching-invalidation-behavior-for-feeds-and-profiles",
+      "title": "Update the frontend data layer (React Query hooks) to call the new backend create-post method that supports optional video, while keeping existing caching/invalidation behavior for feeds and profiles.",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-render-video-posts-across-the-app-wherever-posts-are-displayed-including-feed-cards-post-detail-view-and-search-post-result-cards-using-an-in-browser-video-player-with-controls-and-sensible-sizing-consistent-with-current-image-post-layout",
+      "title": "Render video posts across the app wherever posts are displayed, including feed cards, post detail view, and search post result cards, using an in-browser video player with controls and sensible sizing consistent with current image post layout.",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-global-public-posts-feed-so-authenticated-users-can-browse-posts-from-all-users-not-only-followed-accounts-with-reverse-chronological-ordering-and-pagination",
+      "title": "Add a global/public posts feed so authenticated users can browse posts from all users (not only followed accounts), with reverse-chronological ordering and pagination.",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-the-search-user-navigation-bug-so-that-clicking-a-user-from-search-reliably-opens-that-user-s-profile-page-without-showing-the-failed-to-load-profile-error",
+      "title": "Fix the search user navigation bug so that clicking a user from Search reliably opens that user’s profile page without showing the \"Failed to load profile\" error.",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "User authentication (email login/signup) for web app",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "User profiles (bio, avatar) and profile pages",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Post creation with image upload and basic media handling",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Home feed showing posts from followed users",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Social interactions: like and comment on posts",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Follow/unfollow system and follower/following lists",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Search for users and posts (basic web search)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Modern responsive UI (clean design, navigation, typography) for web",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-18",
+      "summary": "Backend persistence: store all core entities (users, sessions, posts, follows, likes, comments) in the single Motoko actor and ensure data remains stable across canister upgrades.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-19",
+      "summary": "Support video upload for posts (in addition to images)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-20",
+      "summary": "Extend the backend post model to support an optional video attachment in addition to the existing optional image attachment, and ensure all post query endpoints (getPost, getUserPosts, getHomeFeed, searchPosts) return this new video field when present.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-21",
+      "summary": "Add a new backend method for creating posts that supports uploading video as well as image, without breaking the existing createPost(caption, image) method used by older clients.",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-22",
+      "summary": "Add public post visibility / explore feed so all users can view posts even without following the author",
+      "reqIds": [],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "FET",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

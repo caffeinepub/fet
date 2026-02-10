@@ -1,0 +1,49 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-add-a-global-public-posts-feed-so-authenticated-users-can-browse-posts-from-all-users-not-only-followed-accounts-with-reverse-chronological-ordering-and-pagination",
+      "featureTitle": "Add a global/public posts feed so authenticated users can browse posts from all users (not only followed accounts), with reverse-chronological ordering and pagination.",
+      "files": [
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/feed/FeedPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-18"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-fix-the-search-user-navigation-bug-so-that-clicking-a-user-from-search-reliably-opens-that-user-s-profile-page-without-showing-the-failed-to-load-profile-error",
+      "featureTitle": "Fix the search user navigation bug so that clicking a user from Search reliably opens that user’s profile page without showing the \"Failed to load profile\" error.",
+      "files": [
+        "frontend/src/components/search/UserResultRow.tsx",
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/profile/ProfilePage.tsx",
+        "frontend/src/pages/search/SearchPage.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-19"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

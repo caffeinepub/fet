@@ -1,0 +1,56 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-10T12:19:11.760Z",
+  "summary": "Frontend changes clearly add a tabbed Feed UI with separate pagination state for “Following” vs “Global”, update post-creation cache invalidation to include a global feed key, and fix Search user links to navigate to `/profile/{principal}`. However, the diff summary does not provide explicit evidence that the backend implements the required new global-feed query method or that backend user-search results now include Principal text; additionally, several backend changes (video support, migration file) appear unrelated to the request.",
+  "missing_requirements": [
+    {
+      "id": "REQ-18",
+      "requirement": "Backend exposes a new query method that returns all posts (from any author) ordered reverse-chronologically and supports offset/limit pagination.",
+      "reason": "The backend diff snippet shows a compareByTimestamp helper but no visible public query method for a global feed (e.g., `getGlobalFeed(offset, limit)`); the file is truncated so this may exist outside the shown portion, but it is not evidenced in the provided diff summary.",
+      "evidence": [
+        "backend/main.mo (truncated)"
+      ]
+    },
+    {
+      "id": "REQ-19",
+      "requirement": "Backend search results for users include the user identifier needed to load profiles (Principal text), not only the handle/display fields.",
+      "reason": "Frontend now expects `userResult.principal` and links to it, but the backend changes shown do not include any `searchUsers` return-type change or new method that includes Principal text in user search results; backend file is truncated so this cannot be confirmed from the diff summary.",
+      "evidence": [
+        "frontend/src/components/search/UserResultRow.tsx",
+        "backend/main.mo (truncated)"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Added post video support (new `video` field on Post and frontend logic referencing `createPostWithVideo`).",
+      "reason": "The BuildRequest is limited to adding a global feed and fixing search-to-profile navigation; video upload/support is not requested.",
+      "evidence": [
+        "backend/main.mo (truncated) // \"video : ?Storage.ExternalBlob; // New video field\"",
+        "frontend/src/hooks/useQueries.ts (truncated) // calls `actor.createPostWithVideo(...)`",
+        "frontend-file-summaries.txt // mentions \"video upload support for posts\" and PostCard displaying video"
+      ]
+    },
+    {
+      "description": "Introduced a backend migration file and actor migration wiring without clear evidence of a required state/schema upgrade.",
+      "reason": "Constraint says to only create/modify `backend/migration.mo` if a state/schema upgrade is required and to avoid migrations if not needed; the added migration appears to be a no-op passthrough and the diff summary does not show a schema upgrade necessity tied to REQ-18/REQ-19.",
+      "evidence": [
+        "backend/migration.mo",
+        "backend/main.mo (truncated) // \"(with migration = Migration.run)\""
+      ]
+    }
+  ],
+  "confidence": 0.62,
+  "changed_files": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "frontend-file-summaries.txt",
+    "frontend/src/components/search/UserResultRow.tsx",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/pages/feed/FeedPage.tsx",
+    "frontend/src/pages/profile/ProfilePage.tsx",
+    "frontend/src/pages/search/SearchPage.tsx",
+    "project_state.json"
+  ]
+}
